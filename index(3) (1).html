@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090d14">
+<title>EBOX Player — Lecteur TV Web</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#111925;--panel2:#172231;--line:#253447;--text:#edf4fc;--muted:#9aabbd;--blue:#35b9f5;--cyan:#79e1ff;--red:#ff5266;--green:#48d6a0}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{max-width:1440px;margin:auto;padding:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 2px 20px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#36c6ff,#1164ba);font-weight:950;font-size:19px;box-shadow:0 8px 28px #1689d955}
+.brand h1{margin:0;font-size:23px;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.16em;margin-top:2px}
+.top-actions{display:flex;gap:8px;align-items:center}.pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:9px 13px;color:var(--muted);font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);gap:18px}
+.panel{background:linear-gradient(180deg,#121b28,#0f1722);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.player-panel{padding:14px}.player-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.now{min-width:0}.eyebrow{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:.15em;text-transform:uppercase}.now h2{font-size:17px;margin:4px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player{position:relative;aspect-ratio:16/9;background:#030609;border-radius:13px;overflow:hidden;border:1px solid #26364a}
+video{width:100%;height:100%;display:block;background:#000}
+.player-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);pointer-events:none}
+.tv-icon{font-size:44px;margin-bottom:10px;filter:drop-shadow(0 0 20px #2abfff66)}
+.player-empty strong{color:#e9f5ff;font-size:16px}.player-empty span{font-size:12px;margin-top:6px}
+.player-error{position:absolute;left:12px;right:12px;bottom:12px;background:#531c28eF;color:#ffe6ea;padding:10px 12px;border-radius:9px;font-size:12px;display:none}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:10px;font-size:12px;font-weight:700}
+.btn.primary{background:linear-gradient(135deg,#169ce1,#1769bb);border-color:#258fd0}.btn.ghost{background:transparent}.btn.good{border-color:#277c62;color:#7be4b9}
+.info-line{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin-top:12px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:14px}
+.tabs{display:flex;gap:5px;padding:7px;background:#0b111a;border-bottom:1px solid var(--line)}
+.tab{flex:1;background:transparent;border:0;color:var(--muted);padding:11px 5px;border-radius:9px;font-size:12px;font-weight:800}
+.tab.active{background:#1b2b3e;color:#8cddff}
+.tab-content{padding:15px}.tab-content h3{font-size:15px;margin:0 0 6px}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin:0 0 13px}
+.field{display:flex;flex-direction:column;gap:6px;margin:11px 0}.field label{font-size:11px;color:#b9c9d9;font-weight:700}.field input{width:100%;background:#080e16;border:1px solid #2b3b4e;color:var(--text);padding:11px 12px;border-radius:9px;outline:none}.field input:focus{border-color:var(--blue)}
+.row{display:flex;gap:8px}.row>*{min-width:0;flex:1}.drop{border:1px dashed #3c5873;background:#0b1420;border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:12px}
+.drop strong{display:block;color:#dceeff;margin-bottom:5px}.drop input{display:none}
+.list-panel{margin-top:18px}.list-head{padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.list-head h3{margin:0;font-size:15px}.list-tools{display:flex;gap:8px;align-items:center}.search{background:#080e16;border:1px solid var(--line);padding:9px 11px;border-radius:9px;color:var(--text);width:min(260px,48vw);outline:none}
+.channels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;max-height:420px;overflow:auto}
+.channel{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);background:#111b28;border-radius:11px;min-width:0;text-align:left;color:var(--text)}
+.channel:hover,.channel.selected{border-color:#279dd8;background:#14283a}
+.ch-logo{width:35px;height:35px;flex:0 0 35px;border-radius:9px;background:#203348;display:grid;place-items:center;color:#8cdbff;font-weight:900;font-size:12px;overflow:hidden}
+.ch-logo img{width:100%;height:100%;object-fit:contain;background:#fff}
+.ch-info{min-width:0;flex:1}.ch-info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ch-info small{display:block;color:var(--muted);font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.star{color:#f6cb62;font-size:17px}
+.empty{padding:34px 16px;text-align:center;color:var(--muted);font-size:12px;grid-column:1/-1}.empty b{display:block;color:#e6f2ff;margin-bottom:5px;font-size:14px}
+.footer{padding:20px 4px;color:#73869a;font-size:10px;text-align:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#e9f7ff;color:#092034;padding:11px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:20;box-shadow:0 10px 35px #0008}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{order:2}.app{padding:12px}.channels{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.brand h1{font-size:19px}.top{align-items:flex-start}.top-actions .pill{display:none}.channels{grid-template-columns:1fr}.list-head{align-items:flex-start;flex-direction:column}.search{width:100%}.list-tools{width:100%}.list-tools>*{flex:1}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">EB</div><div><h1>EBOX PLAYER</h1><small>LECTEUR TV WEB</small></div></div>
+    <div class="top-actions"><span class="pill" id="countPill">0 chaîne</span><span class="pill">LECTEUR INDÉPENDANT</span></div>
+  </header>
+  <main>
+    <div class="layout">
+      <section class="panel player-panel">
+        <div class="player-head"><div class="now"><div class="eyebrow">EN LECTURE</div><h2 id="currentName">Aucune chaîne sélectionnée</h2></div><span class="pill" id="status">Prêt</span></div>
+        <div class="player">
+          <video id="video" controls playsinline crossorigin="anonymous"></video>
+          <div class="player-empty" id="placeholder"><div class="tv-icon">▣</div><strong>Bienvenue dans EBOX Player</strong><span>Importe une liste M3U pour commencer à regarder</span></div>
+          <div class="player-error" id="error"></div>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="playBtn">▶ Lire la chaîne</button>
+          <button class="btn" id="copyCurrent">Copier le lien de la chaîne</button>
+          <button class="btn ghost" id="stopBtn">■ Arrêter</button>
+          <button class="btn ghost" id="fullscreenBtn">⛶ Plein écran</button>
+        </div>
+        <div class="info-line"><span id="sourceInfo">Source : aucune</span><span>Formats : HLS / MP4 / WebM selon navigateur</span></div>
+      </section>
+      <aside class="side">
+        <section class="panel">
+          <nav class="tabs">
+            <button class="tab active" data-tab="import">Importer M3U</button>
+            <button class="tab" data-tab="copy">Copier un lien</button>
+            <button class="tab" data-tab="favorites">Favoris</button>
+          </nav>
+          <div class="tab-content" id="tab-import">
+            <h3>Ajouter une liste de chaînes</h3>
+            <p class="hint">Importe un fichier .m3u / .m3u8 depuis ton appareil ou colle l'adresse d'une playlist accessible.</p>
+            <label class="drop" for="fileInput"><strong>＋ Choisir un fichier M3U</strong>Appuie ici pour parcourir tes fichiers<input id="fileInput" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl"></label>
+            <div class="field"><label for="playlistUrl">URL de la playlist M3U</label><input id="playlistUrl" type="url" placeholder="https://exemple.com/liste.m3u"></div>
+            <button class="btn primary" id="loadUrl" style="width:100%">Charger la liste par URL</button>
+            <p class="hint" style="margin-top:12px">Une URL peut être bloquée par les règles CORS du serveur. Dans ce cas, télécharge la playlist puis importe le fichier.</p>
+          </div>
+          <div class="tab-content" id="tab-copy" hidden>
+            <h3>Copier et partager</h3>
+            <p class="hint">Copie le lien direct de la chaîne sélectionnée, ou l'URL de la playlist importée. Le navigateur ne peut pas héberger lui-même ta liste.</p>
+            <div class="field"><label>Lien de la chaîne sélectionnée</label><input id="channelLink" readonly placeholder="Sélectionne une chaîne"></div>
+            <button class="btn primary" id="copyChannel" style="width:100%">Copier le lien de la chaîne</button>
+            <div class="field"><label>URL de la playlist importée</label><input id="listLink" readonly placeholder="Playlist importée depuis un fichier : pas d'URL publique"></div>
+            <button class="btn" id="copyList" style="width:100%">Copier l'URL de la playlist</button>
+            <p class="hint" style="margin-top:12px">Pour partager une playlist importée depuis un fichier local, héberge-la sur un service de fichiers accessible et colle son URL ici.</p>
+          </div>
+          <div class="tab-content" id="tab-favorites" hidden>
+            <h3>Mes favoris</h3><p class="hint">Tes favoris sont conservés dans ce navigateur sur cet appareil.</p>
+            <button class="btn" id="showAll" style="width:100%">Afficher toutes les chaînes</button>
+          </div>
+        </section>
+        <section class="panel tab-content">
+          <h3>À savoir</h3>
+          <p class="hint" style="margin:8px 0 0">EBOX Player est un lecteur. Il ne fournit aucun flux TV. Utilise uniquement des playlists et des liens que tu es autorisé à consulter. Certains flux HLS nécessitent une connexion ou des autorisations CORS côté fournisseur.</p>
+        </section>
+      </aside>
+    </div>
+    <section class="panel list-panel">
+      <div class="list-head"><div><h3 id="listTitle">Mes chaînes</h3><div class="hint" id="listSubtitle" style="margin:4px 0 0">Importe une playlist pour afficher tes chaînes ici.</div></div><div class="list-tools"><input class="search" id="search" placeholder="Rechercher une chaîne…"><button class="btn" id="allBtn">Toutes</button></div></div>
+      <div class="channels" id="channels"><div class="empty"><b>Aucune chaîne importée</b>Utilise l'onglet « Importer M3U » pour ajouter ta liste.</div></div>
+    </section>
+  </main>
+  <footer class="footer">EBOX PLAYER WEB · Application autonome · Les liens et playlists restent sous ton contrôle</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let channels = [], selected = null, hls = null, activeFilter = 'all', playlistUrl = '';
+  const video = $('video');
+  const favorites = new Set(JSON.parse(localStorage.getItem('ebox_favorites') || '[]'));
+  function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+  function clean(s){return (s||'').replace(/&amp;/g,'&').replace(/&quot;/g,'"').trim()}
+  function parseM3U(text){
+    const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/); const out=[]; let meta=null;
+    for(const raw of lines){const line=raw.trim();if(!line)continue;
+      if(line.startsWith('#EXTINF')){
+        const comma=line.indexOf(','); const attrs=comma>=0?line.slice(8,comma):line.slice(8); const name=comma>=0?line.slice(comma+1).trim():'Chaîne sans nom';
+        const get=(key)=>{const m=attrs.match(new RegExp('(?:^|\\s)'+key+'="([^"]*)"','i'));return m?clean(m[1]):''};
+        meta={name:clean(name),group:get('group-title')||'Autres',logo:get('tvg-logo'),id:get('tvg-id')};
+      } else if(!line.startsWith('#') && meta){out.push({...meta,url:line});meta=null}
+    }
+    return out;
+  }
+  function updateCount(){$('countPill').textContent=channels.length+' chaîne'+(channels.length>1?'s':'')}
+  function visibleChannels(){
+    let arr=channels;
+    if(activeFilter==='favorites')arr=arr.filter(c=>favorites.has(c.url));
+    const q=$('search').value.toLowerCase().trim();
+    if(q)arr=arr.filter(c=>(c.name+' '+c.group).toLowerCase().includes(q));
+    return arr;
+  }
+  function render(){
+    updateCount(); const arr=visibleChannels(); const root=$('channels'); root.innerHTML='';
+    $('listTitle').textContent=activeFilter==='favorites'?'Mes favoris':'Mes chaînes';
+    $('listSubtitle').textContent=channels.length?`${arr.length} affichée(s) · ${channels.length} au total`:'Importe une playlist pour afficher tes chaînes ici.';
+    if(!arr.length){root.innerHTML='<div class="empty"><b>'+ (activeFilter==='favorites'?'Aucun favori pour le moment':'Aucune chaîne trouvée')+'</b>'+(channels.length?'Essaie une autre recherche.':'Importe une liste M3U valide.')+'</div>';return}
+    arr.forEach(c=>{
+      const b=document.createElement('button');b.className='channel'+(selected&&selected.url===c.url?' selected':'');
+      const logo=document.createElement('div');logo.className='ch-logo';
+      if(c.logo){const img=document.createElement('img');img.src=c.logo;img.alt='';img.onerror=()=>{logo.textContent=c.name.slice(0,2).toUpperCase()};logo.append(img)}else logo.textContent=c.name.slice(0,2).toUpperCase();
+      const info=document.createElement('div');info.className='ch-info';const name=document.createElement('b');name.textContent=c.name;const small=document.createElement('small');small.textContent=c.group;info.append(name,small);
+      const star=document.createElement('span');star.className='star';star.textContent=favorites.has(c.url)?'★':'☆';star.title='Ajouter/retirer des favoris';
+      star.addEventListener('click',e=>{e.stopPropagation();toggleFavorite(c);});
+      b.append(logo,info,star);b.addEventListener('click',()=>selectChannel(c));root.append(b);
+    });
+  }
+  function selectChannel(c){selected=c;$('currentName').textContent=c.name;$('channelLink').value=c.url;$('sourceInfo').textContent='Groupe : '+c.group;$('status').textContent='Sélectionnée';$('placeholder').style.display='flex';$('error').style.display='none';render()}
+  function toggleFavorite(c){if(favorites.has(c.url))favorites.delete(c.url);else favorites.add(c.url);localStorage.setItem('ebox_favorites',JSON.stringify([...favorites]));render();toast(favorites.has(c.url)?'Ajoutée aux favoris':'Retirée des favoris')}
+  function stop(){if(hls){hls.destroy();hls=null}video.pause();video.removeAttribute('src');video.load();$('status').textContent='Arrêtée';$('placeholder').style.display='flex'}
+  function play(){
+    if(!selected){toast('Sélectionne une chaîne');return}
+    $('error').style.display='none';$('placeholder').style.display='none';$('status').textContent='Connexion…';
+    if(hls){hls.destroy();hls=null}
+    const url=selected.url;
+    if(/\.m3u8($|\?)/i.test(url)&&window.Hls&&Hls.isSupported()){
+      hls=new Hls();hls.loadSource(url);hls.attachMedia(video);
+      hls.on(Hls.Events.MANIFEST_PARSED,()=>video.play().then(()=>$('status').textContent='En lecture').catch(showPlayError));
+      hls.on(Hls.Events.ERROR,(ev,data)=>{if(data.fatal)showError('Le flux HLS ne peut pas être lu. Vérifie le lien, les droits d’accès et les règles CORS du fournisseur.')});
+    }else{video.src=url;video.play().then(()=>$('status').textContent='En lecture').catch(showPlayError)}
+  }
+  function showPlayError(){ $('status').textContent='Lecture bloquée';showError('Le navigateur a refusé la lecture automatique. Appuie sur Lecture dans le lecteur ou vérifie la compatibilité du flux.')}
+  function showError(msg){$('error').textContent=msg;$('error').style.display='block';$('status').textContent='Erreur'}
+  async function copy(text,msg){if(!text){toast('Aucun lien disponible');return}try{await navigator.clipboard.writeText(text)}catch(e){const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();document.execCommand('copy');t.remove()}toast(msg)}
+  function addList(text,sourceUrl=''){
+    const parsed=parseM3U(text);if(!parsed.length){toast('Aucune entrée M3U valide trouvée');return}
+    channels=parsed;selected=null;playlistUrl=sourceUrl;$('listLink').value=sourceUrl;$('channelLink').value='';$('currentName').textContent='Aucune chaîne sélectionnée';$('status').textContent='Liste chargée';$('sourceInfo').textContent='Source : '+(sourceUrl?'URL distante':'fichier local');stop();activeFilter='all';$('search').value='';render();toast(parsed.length+' chaînes importées')
+  }
+  $('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;addList(await f.text());e.target.value=''});
+  $('loadUrl').addEventListener('click',async()=>{const url=$('playlistUrl').value.trim();if(!url){toast('Colle une URL M3U');return}try{$('status').textContent='Chargement…';const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status);addList(await r.text(),url)}catch(e){$('status').textContent='Échec';toast('Import URL impossible : CORS ou adresse inaccessible. Télécharge le fichier puis importe-le.') }});
+  $('playBtn').addEventListener('click',play);$('stopBtn').addEventListener('click',stop);
+  $('copyCurrent').addEventListener('click',()=>copy(selected?.url,'Lien de chaîne copié'));
+  $('copyChannel').addEventListener('click',()=>copy(selected?.url,'Lien de chaîne copié'));
+  $('copyList').addEventListener('click',()=>copy(playlistUrl,'Lien de playlist copié'));
+  $('fullscreenBtn').addEventListener('click',()=>{const p=document.querySelector('.player');if(p.requestFullscreen)p.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen()});
+  $('search').addEventListener('input',render);$('allBtn').addEventListener('click',()=>{activeFilter='all';render()});$('showAll').addEventListener('click',()=>{activeFilter='all';render();document.querySelector('[data-tab="import"]').click()});
+  document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));['import','copy','favorites'].forEach(k=>$(('tab-'+k)).hidden=k!==t.dataset.tab);if(t.dataset.tab==='favorites'){activeFilter='favorites';render()}else if(t.dataset.tab==='import'){activeFilter='all';render()}}));
+  video.addEventListener('playing',()=>$('status').textContent='En lecture');
+  render();
+})();
+</script>
+</body>
+</html>

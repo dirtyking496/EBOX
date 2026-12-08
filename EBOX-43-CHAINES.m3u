@@ -1,0 +1,87 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="ebox-410" tvg-name="Super Écran 1" group-title="Premium",410 - Super Écran 1
+https://flux-a-ajouter.invalid/ebox/410.m3u8
+#EXTINF:-1 tvg-id="ebox-411" tvg-name="Super Écran 2" group-title="Premium",411 - Super Écran 2
+https://flux-a-ajouter.invalid/ebox/411.m3u8
+#EXTINF:-1 tvg-id="ebox-412" tvg-name="Super Écran 3" group-title="Premium",412 - Super Écran 3
+https://flux-a-ajouter.invalid/ebox/412.m3u8
+#EXTINF:-1 tvg-id="ebox-413" tvg-name="Super Écran 4" group-title="Premium",413 - Super Écran 4
+https://flux-a-ajouter.invalid/ebox/413.m3u8
+#EXTINF:-1 tvg-id="ebox-401" tvg-name="Crave + Movies + HBO" group-title="Premium",401 - Crave + Movies + HBO
+https://flux-a-ajouter.invalid/ebox/401.m3u8
+#EXTINF:-1 tvg-id="ebox-402" tvg-name="Crave 2" group-title="Premium",402 - Crave 2
+https://flux-a-ajouter.invalid/ebox/402.m3u8
+#EXTINF:-1 tvg-id="ebox-403" tvg-name="Crave 3" group-title="Premium",403 - Crave 3
+https://flux-a-ajouter.invalid/ebox/403.m3u8
+#EXTINF:-1 tvg-id="ebox-404" tvg-name="HBO 1" group-title="Premium",404 - HBO 1
+https://flux-a-ajouter.invalid/ebox/404.m3u8
+#EXTINF:-1 tvg-id="ebox-405" tvg-name="STARZ" group-title="Premium",405 - STARZ
+https://flux-a-ajouter.invalid/ebox/405.m3u8
+#EXTINF:-1 tvg-id="ebox-406" tvg-name="STARZ 2" group-title="Premium",406 - STARZ 2
+https://flux-a-ajouter.invalid/ebox/406.m3u8
+#EXTINF:-1 tvg-id="ebox-116" tvg-name="CinéPop" group-title="Films",116 - CinéPop
+https://flux-a-ajouter.invalid/ebox/116.m3u8
+#EXTINF:-1 tvg-id="ebox-118" tvg-name="Frissons TV" group-title="Films",118 - Frissons TV
+https://flux-a-ajouter.invalid/ebox/118.m3u8
+#EXTINF:-1 tvg-id="ebox-111" tvg-name="MovieTime" group-title="Films",111 - MovieTime
+https://flux-a-ajouter.invalid/ebox/111.m3u8
+#EXTINF:-1 tvg-id="ebox-117" tvg-name="Prise 2" group-title="Films",117 - Prise 2
+https://flux-a-ajouter.invalid/ebox/117.m3u8
+#EXTINF:-1 tvg-id="ebox-105" tvg-name="Témoin" group-title="Films",105 - Témoin
+https://flux-a-ajouter.invalid/ebox/105.m3u8
+#EXTINF:-1 tvg-id="ebox-169" tvg-name="Série Plus" group-title="Séries",169 - Série Plus
+https://flux-a-ajouter.invalid/ebox/169.m3u8
+#EXTINF:-1 tvg-id="ebox-185" tvg-name="ELLE Fictions" group-title="Séries",185 - ELLE Fictions
+https://flux-a-ajouter.invalid/ebox/185.m3u8
+#EXTINF:-1 tvg-id="ebox-186" tvg-name="Z" group-title="Séries",186 - Z
+https://flux-a-ajouter.invalid/ebox/186.m3u8
+#EXTINF:-1 tvg-id="ebox-2" tvg-name="ICI Radio-Canada Montréal" group-title="Base",2 - ICI Radio-Canada Montréal
+https://flux-a-ajouter.invalid/ebox/2.m3u8
+#EXTINF:-1 tvg-id="ebox-15" tvg-name="TVA Montréal" group-title="Base",15 - TVA Montréal
+https://flux-a-ajouter.invalid/ebox/15.m3u8
+#EXTINF:-1 tvg-id="ebox-9" tvg-name="Noovo Montréal" group-title="Base",9 - Noovo Montréal
+https://flux-a-ajouter.invalid/ebox/9.m3u8
+#EXTINF:-1 tvg-id="ebox-20" tvg-name="Télé-Québec" group-title="Base",20 - Télé-Québec
+https://flux-a-ajouter.invalid/ebox/20.m3u8
+#EXTINF:-1 tvg-id="ebox-47" tvg-name="ICI Montréal" group-title="Base",47 - ICI Montréal
+https://flux-a-ajouter.invalid/ebox/47.m3u8
+#EXTINF:-1 tvg-id="ebox-51" tvg-name="CPAC Français" group-title="Base",51 - CPAC Français
+https://flux-a-ajouter.invalid/ebox/51.m3u8
+#EXTINF:-1 tvg-id="ebox-40" tvg-name="TV5" group-title="Base",40 - TV5
+https://flux-a-ajouter.invalid/ebox/40.m3u8
+#EXTINF:-1 tvg-id="ebox-39" tvg-name="Unis TV" group-title="Base",39 - Unis TV
+https://flux-a-ajouter.invalid/ebox/39.m3u8
+#EXTINF:-1 tvg-id="ebox-37" tvg-name="Savoir Média" group-title="Base",37 - Savoir Média
+https://flux-a-ajouter.invalid/ebox/37.m3u8
+#EXTINF:-1 tvg-id="ebox-50" tvg-name="Canal Ass. Nat. QC" group-title="Base",50 - Canal Ass. Nat. QC
+https://flux-a-ajouter.invalid/ebox/50.m3u8
+#EXTINF:-1 tvg-id="ebox-210" tvg-name="ICI RDI" group-title="Information",210 - ICI RDI
+https://flux-a-ajouter.invalid/ebox/210.m3u8
+#EXTINF:-1 tvg-id="ebox-211" tvg-name="LCN" group-title="Information",211 - LCN
+https://flux-a-ajouter.invalid/ebox/211.m3u8
+#EXTINF:-1 tvg-id="ebox-42" tvg-name="France 24" group-title="Information",42 - France 24
+https://flux-a-ajouter.invalid/ebox/42.m3u8
+#EXTINF:-1 tvg-id="ebox-195" tvg-name="Historia" group-title="Découverte",195 - Historia
+https://flux-a-ajouter.invalid/ebox/195.m3u8
+#EXTINF:-1 tvg-id="ebox-136" tvg-name="Évasion" group-title="Découverte",136 - Évasion
+https://flux-a-ajouter.invalid/ebox/136.m3u8
+#EXTINF:-1 tvg-id="ebox-132" tvg-name="ICI Explora" group-title="Découverte",132 - ICI Explora
+https://flux-a-ajouter.invalid/ebox/132.m3u8
+#EXTINF:-1 tvg-id="ebox-133" tvg-name="Planète+" group-title="Découverte",133 - Planète+
+https://flux-a-ajouter.invalid/ebox/133.m3u8
+#EXTINF:-1 tvg-id="ebox-148" tvg-name="Télétoon (FR)" group-title="Famille",148 - Télétoon (FR)
+https://flux-a-ajouter.invalid/ebox/148.m3u8
+#EXTINF:-1 tvg-id="ebox-152" tvg-name="TFO" group-title="Famille",152 - TFO
+https://flux-a-ajouter.invalid/ebox/152.m3u8
+#EXTINF:-1 tvg-id="ebox-159" tvg-name="Disney Channel" group-title="Famille",159 - Disney Channel
+https://flux-a-ajouter.invalid/ebox/159.m3u8
+#EXTINF:-1 tvg-id="ebox-107" tvg-name="Canal Vie" group-title="Lifestyle",107 - Canal Vie
+https://flux-a-ajouter.invalid/ebox/107.m3u8
+#EXTINF:-1 tvg-id="ebox-103" tvg-name="Zeste" group-title="Lifestyle",103 - Zeste
+https://flux-a-ajouter.invalid/ebox/103.m3u8
+#EXTINF:-1 tvg-id="ebox-102" tvg-name="CASA" group-title="Lifestyle",102 - CASA
+https://flux-a-ajouter.invalid/ebox/102.m3u8
+#EXTINF:-1 tvg-id="ebox-197" tvg-name="ICI ARTV" group-title="Lifestyle",197 - ICI ARTV
+https://flux-a-ajouter.invalid/ebox/197.m3u8
+#EXTINF:-1 tvg-id="ebox-48" tvg-name="TéléMag" group-title="Lifestyle",48 - TéléMag
+https://flux-a-ajouter.invalid/ebox/48.m3u8
