@@ -249,6 +249,7 @@ footer{text-align:center;padding:1.5rem 1rem;color:var(--muted);font-size:0.7rem
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" defer></script>
 </head>
 <body>
 
@@ -309,6 +310,22 @@ footer{text-align:center;padding:1.5rem 1rem;color:var(--muted);font-size:0.7rem
     <button id="qBtn">🔍</button>
   </div>
 </div>
+<section class="quality-sec" id="m3uTools" style="padding-top:1rem">
+  <div style="background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1rem">
+    <h2 style="font-size:1rem;margin-bottom:.35rem">📡 Playlist M3U — 43 chaînes</h2>
+    <p style="color:var(--muted);font-size:.8rem;margin-bottom:.8rem">Importe une playlist M3U/M3U8 pour associer les vrais flux aux chaînes EBOX. Tu peux aussi télécharger le modèle de 43 entrées.</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <input id="m3uFile" type="file" accept=".m3u,.m3u8,audio/x-mpegurl,application/vnd.apple.mpegurl" style="max-width:100%;color:var(--muted)">
+      <button class="btn btn-p" type="button" onclick="importM3UFile()">Importer le fichier</button>
+      <button class="btn btn-s" type="button" onclick="downloadM3UTemplate()">Télécharger le modèle M3U</button>
+    </div>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.65rem">
+      <input id="m3uUrl" type="url" placeholder="URL de ta playlist M3U" style="flex:1;min-width:190px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.65rem;color:var(--ink)">
+      <button class="btn btn-s" type="button" onclick="importM3UUrl()">Charger l’URL</button>
+    </div>
+    <p id="m3uStatus" role="status" style="font-size:.78rem;color:var(--muted);margin-top:.65rem">Aucun flux réel chargé. Le modèle contient 43 entrées à compléter.</p>
+  </div>
+</section>
 
 <div class="saved-sec" id="savedSec" style="display:none"></div>
 
@@ -728,8 +745,12 @@ function openPlayer(channelId) {
 
     modal.classList.add('show');
     curVid = document.getElementById('vPlayer');
-    curVid.src = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
-    curVid.load();
+    const source = ch.streamUrl || "";
+    if (!source || source.includes("example.com") || source.includes(".invalid")) {
+        setM3UStatus("Aucun flux réel associé à " + ch.name + ". Importe ta playlist M3U pour activer la lecture.", "warn");
+    } else {
+        playChannelSource(source);
+    }
     curVid.addEventListener('timeupdate', updProg);
     curVid.addEventListener('ended', () => { isPlaying = false; updBtn(); });
     curVid.addEventListener('loadedmetadata', updTime);
@@ -772,6 +793,92 @@ function toggleSave(id) {
     const btn = document.getElementById('svBtn');
     if (saved) { removeSavedChannelId(id); if (btn) { btn.textContent = '⭐ Enregistrer'; btn.className = 'btn btn-g'; } }
     else { saveChannelId(id); if (btn) { btn.textContent = '✓ Favori'; btn.className = 'btn btn-s'; } }
+}
+
+// ===== IMPORT / EXPORT M3U =====
+let activeHls = null;
+function setM3UStatus(message, type) {
+    const el = document.getElementById('m3uStatus');
+    if (el) { el.textContent = message; el.style.color = type === 'ok' ? 'var(--vod)' : type === 'warn' ? '#eab308' : 'var(--muted)'; }
+}
+function normalizeChannelName(value) {
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+function parseM3U(text) {
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
+    const parsed = [];
+    let meta = '';
+    for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (line.startsWith('#EXTINF')) { meta = line; continue; }
+        if (line.startsWith('#')) continue;
+        if (/^https?:\/\//i.test(line)) { parsed.push({meta, url:line}); meta=''; }
+    }
+    return parsed;
+}
+function applyM3U(text) {
+    const entries = parseM3U(text);
+    let matched = 0;
+    for (const entry of entries) {
+        const id = (entry.meta.match(/tvg-id="([^"]+)"/i) || [])[1] || '';
+        const tvgName = (entry.meta.match(/tvg-name="([^"]+)"/i) || [])[1] || '';
+        const displayName = (entry.meta.split(',').slice(1).join(',') || '').trim();
+        const channel = channelsData.find(c =>
+            (id && (id === c.id || id === 'ebox-' + c.number)) ||
+            (tvgName && normalizeChannelName(tvgName) === normalizeChannelName(c.name)) ||
+            (displayName && normalizeChannelName(displayName).includes(normalizeChannelName(c.name)))
+        );
+        if (channel) { channel.streamUrl = entry.url; matched++; }
+    }
+    setM3UStatus(entries.length + " flux détecté(s) — " + matched + " chaîne(s) EBOX associée(s).", matched ? 'ok' : 'warn');
+    renderChannels();
+    renderSavedChannels();
+    return {entries:entries.length, matched};
+}
+function importM3UFile() {
+    const input = document.getElementById('m3uFile');
+    const file = input && input.files && input.files[0];
+    if (!file) { setM3UStatus("Choisis d’abord un fichier .m3u ou .m3u8.", 'warn'); return; }
+    const reader = new FileReader();
+    reader.onload = () => applyM3U(reader.result || '');
+    reader.onerror = () => setM3UStatus("Impossible de lire ce fichier.", 'warn');
+    reader.readAsText(file);
+}
+async function importM3UUrl() {
+    const url = (document.getElementById('m3uUrl') || {}).value || '';
+    if (!/^https?:\/\//i.test(url)) { setM3UStatus("Entre une adresse HTTP ou HTTPS valide.", 'warn'); return; }
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        applyM3U(await response.text());
+    } catch (error) {
+        setM3UStatus("Chargement impossible. Le serveur peut bloquer les requêtes CORS; télécharge la playlist puis importe le fichier.", 'warn');
+    }
+}
+function downloadM3UTemplate() {
+    const rows = ['#EXTM3U'];
+    channelsData.forEach(c => {
+        rows.push('#EXTINF:-1 tvg-id="ebox-' + c.number + '" tvg-name="' + c.name.replace(/"/g, "'") + '" group-title="' + (categoryLabels[c.category] || c.category) + '",' + c.number + ' - ' + c.name);
+        rows.push(c.streamUrl && !c.streamUrl.includes('example.com') ? c.streamUrl : 'https://flux-a-ajouter.invalid/ebox/' + c.id + '.m3u8');
+    });
+    const blob = new Blob([rows.join('\\n') + '\\n'], {type:'audio/x-mpegurl;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='EBOX-43-CHAINES.m3u'; a.click();
+    URL.revokeObjectURL(url);
+}
+function playChannelSource(source) {
+    if (!curVid) return;
+    if (activeHls) { activeHls.destroy(); activeHls = null; }
+    curVid.removeAttribute('src');
+    if (/\.m3u8?(?:$|[?#])/i.test(source)) {
+        if (curVid.canPlayType('application/vnd.apple.mpegurl')) {
+            curVid.src = source; curVid.load();
+        } else if (window.Hls && Hls.isSupported()) {
+            activeHls = new Hls(); activeHls.loadSource(source); activeHls.attachMedia(curVid);
+            activeHls.on(Hls.Events.ERROR, (_, data) => { if (data.fatal) showToast('Erreur du flux HLS', 'err'); });
+        } else { showToast('HLS non pris en charge sur ce navigateur', 'err'); }
+    } else { curVid.src = source; curVid.load(); }
 }
 
 // ===== FILTRES & RECHERCHE =====
