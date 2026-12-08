@@ -802,10 +802,10 @@ function setM3UStatus(message, type) {
     if (el) { el.textContent = message; el.style.color = type === 'ok' ? 'var(--vod)' : type === 'warn' ? '#eab308' : 'var(--muted)'; }
 }
 function normalizeChannelName(value) {
-    return String(value || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 function parseM3U(text) {
-    const lines = String(text).replace(/^\\uFEFF/, '').split(/\\r?\\n/);
+    const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/);
     const parsed = [];
     let meta = '';
     for (const raw of lines) {
@@ -813,7 +813,7 @@ function parseM3U(text) {
         if (!line) continue;
         if (line.startsWith('#EXTINF')) { meta = line; continue; }
         if (line.startsWith('#')) continue;
-        if (/^https?:\\/\\//i.test(line)) { parsed.push({meta, url:line}); meta=''; }
+        if (/^https?:\/\//i.test(line)) { parsed.push({meta, url:line}); meta=''; }
     }
     return parsed;
 }
@@ -847,7 +847,7 @@ function importM3UFile() {
 }
 async function importM3UUrl() {
     const url = (document.getElementById('m3uUrl') || {}).value || '';
-    if (!/^https?:\\/\\//i.test(url)) { setM3UStatus("Entre une adresse HTTP ou HTTPS valide.", 'warn'); return; }
+    if (!/^https?:\/\//i.test(url)) { setM3UStatus("Entre une adresse HTTP ou HTTPS valide.", 'warn'); return; }
     try {
         const response = await fetch(url);
         if (!response.ok) throw new Error("HTTP " + response.status);
@@ -871,7 +871,7 @@ function playChannelSource(source) {
     if (!curVid) return;
     if (activeHls) { activeHls.destroy(); activeHls = null; }
     curVid.removeAttribute('src');
-    if (/\\.m3u8?(?:$|[?#])/i.test(source)) {
+    if (/\.m3u8?(?:$|[?#])/i.test(source)) {
         if (curVid.canPlayType('application/vnd.apple.mpegurl')) {
             curVid.src = source; curVid.load();
         } else if (window.Hls && Hls.isSupported()) {
